@@ -5,6 +5,7 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:dsh_remote/dsh_remote.dart' show GatewayException, GatewaySession, RemoteDshClient;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../desktop/platform.dart' show linuxPhone;
 import '../desktop/dsh_presence.dart' show dshPresenceProvider;
 import '../l10n/l10n.dart';
 import '../remote/computer/computer_link.dart';
@@ -436,7 +437,7 @@ final hostNameProvider = Provider.autoDispose.family<String?, HostRef>((ref, hos
     HostKind.relay => ref.watch(relayAccountProvider.select((a) => a.value?.hostById(host.id)?.name)) ?? host.name,
     HostKind.computer =>
       host.isThisComputer
-          ? appL10n.computerThisComputer
+          ? (linuxPhone ? appL10n.commonThisPhone : appL10n.computerThisComputer)
           : ref.watch(computersProvider.select((s) => s.byId(host.id)?.name)),
   };
 });

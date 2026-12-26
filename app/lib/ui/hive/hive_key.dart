@@ -86,7 +86,7 @@ class HeaderHiveKey extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // A computer's window has 蜂巢 at its side all the time.
-    final glance = isDesktop ? null : ref.watch(hiveGlanceProvider);
+    final glance = desktopLayout ? null : ref.watch(hiveGlanceProvider);
     final l10n = context.l10n, scheme = Theme.of(context).colorScheme;
     return SmoothSize(
       duration: AppMotion.of(context, AppMotion.quick),

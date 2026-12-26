@@ -241,6 +241,14 @@ class DesktopWindow with WindowListener, TrayListener, WidgetsBindingObserver im
   /// Sets the window up and shows it where it was. Call once, before `runApp`.
   Future<void> init({bool startMinimized = false}) async {
     if (!isDesktop) return;
+    if (linuxPhone) {
+      // Phosh sizes the surface and moves the keyboard. Never hide in a missing system tray.
+      await windowManager.ensureInitialized();
+      await windowManager.setPreventClose(true);
+      closeToTray.value = false;
+      windowManager.addListener(this);
+      return;
+    }
     if (_isMacOS) {
       WidgetsBinding.instance.addObserver(this);
       // A login item gets no arguments: macOS says how it opened the app.

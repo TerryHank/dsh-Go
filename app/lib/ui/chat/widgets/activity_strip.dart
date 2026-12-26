@@ -358,7 +358,7 @@ class _ActivityStripState extends State<ActivityStrip> {
       onTap: widget.onTap,
       onLongPress: _showStats,
       excludeSemantics: true,
-      child: isDesktop && widget.onTap != null
+      child: desktopLayout && widget.onTap != null
           ? Tooltip(message: l10n.chatViewTurnTrace, waitDuration: const Duration(milliseconds: 500), child: glass)
           : glass,
     );
@@ -400,7 +400,7 @@ class _Line extends StatelessWidget {
     // › colour (narration secondary, fun copy and the clock tertiary).
     final flavor = stats != null
         ? null
-        : activityFlavor(a, runClock(), operatingSystem: operatingSystem, desktop: isDesktop);
+        : activityFlavor(a, runClock(), operatingSystem: operatingSystem, desktop: desktopLayout);
     final secondary = colors.onSurfaceVariant;
     final body = theme.textTheme.bodySmall?.copyWith(height: 1.3);
     final spans = <TextSpan>[
@@ -437,9 +437,9 @@ class _Line extends StatelessWidget {
     );
 
     final switcher = AnimatedSwitcher(
-      duration: AppMotion.of(context, isDesktop ? AppMotion.standard : AppMotion.quick),
-      switchInCurve: isDesktop ? const Interval(0.45, 1.0, curve: AppMotion.enter) : Curves.linear,
-      switchOutCurve: isDesktop ? const Interval(0.62, 1.0, curve: Curves.easeOut) : Curves.linear,
+      duration: AppMotion.of(context, desktopLayout ? AppMotion.standard : AppMotion.quick),
+      switchInCurve: desktopLayout ? const Interval(0.45, 1.0, curve: AppMotion.enter) : Curves.linear,
+      switchOutCurve: desktopLayout ? const Interval(0.62, 1.0, curve: Curves.easeOut) : Curves.linear,
       transitionBuilder: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
           ? _fade
           : AnimatedSwitcher.defaultTransitionBuilder,
@@ -464,7 +464,7 @@ class _Line extends StatelessWidget {
     );
     return Row(
       children: [
-        Expanded(child: isDesktop ? ClipRect(child: switcher) : switcher),
+        Expanded(child: desktopLayout ? ClipRect(child: switcher) : switcher),
         if (elapsed != null) ...[const SizedBox(width: 8), Text(formatClock(elapsed!), style: clockStyle)],
       ],
     );

@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../desktop/platform.dart' show linuxPhone;
 import '../l10n/l10n.dart';
 import '../phone/phone_channel.dart';
 import '../runtime/runtime_bridge.dart';
@@ -151,7 +152,7 @@ class UsageStatsController extends Notifier<UsageStatsState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!ref.mounted) return;
-      final enabled = prefs.getBool(enabledKey) ?? true;
+      final enabled = prefs.getBool(enabledKey) ?? !linuxPhone;
       DateTime? time(String key) => switch (prefs.getInt(key)) {
         final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
         null => null,

@@ -81,7 +81,7 @@ flowchart TB
 | `app/ohos/` | 鸿蒙 ArkTS 宿主工程、C++ N-API 宿主与桌面卡片（Android 不读） | `app/ohos/entry/src/main/ets/entryability/EntryAbility.ets`、`app/ohos/entry/src/main/cpp/` |
 | `app/windows/` | Windows（x64）桌面端 Win32 原生宿主（托盘、防火墙提权、剪贴板附件、文件拖拽、安装器桥） | `app/windows/runner/main.cpp`、`app/windows/runner/windows_installer.cpp` |
 | `app/macos/` | macOS（13+）桌面端 AppKit 原生宿主（红绿灯位置、菜单栏、剪贴板附件、文件拖拽、登录项、提示音、WKWebView 补齐、换新版本） | `app/macos/Runner/MainFlutterWindow.swift`、`app/macos/Runner/DesktopChannel.swift` |
-| `app/linux/` | Linux（x64）桌面端 GTK3 原生宿主（窗口尺寸与主题底色、圆角图标、`--minimized` 静默启动、原生资产与插件打包） | `app/linux/CMakeLists.txt`、`app/linux/runner/my_application.cc` |
+| `app/linux/` | Linux（x64）桌面端与 ARM64 手机 GTK3 原生宿主。手机由 `tooling/linux-phone/` 打包，`app/lib/desktop/platform.dart` 区分触屏布局和 Linux 主机，`app/lib/desktop/native/phone_audio.dart` 连接系统音频（窗口尺寸与主题底色、圆角图标、`--minimized` 静默启动、原生资产与插件打包） | `app/linux/CMakeLists.txt`、`app/linux/runner/my_application.cc` |
 | `packages/dsh_client/` | 纯 Dart DSH Web API 客户端（连接/RPC/mux/事件/各域 API/Transcript） | `packages/dsh_client/lib/dsh_client.dart` |
 | `packages/dsh_remote/` | 远程传输栈（账号、Relay WS、WebRTC、Noise IK、`RemoteTunnelCarrier`、备份、远程 WebUI） | `packages/dsh_remote/lib/dsh_remote.dart` |
 | `packages/dsh_tavern/` | SillyTavern 兼容纯 Dart 酒馆引擎（角色卡/世界书/宏/正则；AGPL 上游见 `THIRD_PARTY_NOTICES.md`） | `packages/dsh_tavern/lib/dsh_tavern.dart` |

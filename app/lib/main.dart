@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show File;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'desktop/local_computer.dart' show LocalComputerController, localHostProvider, thisComputerOverrides;
+import 'desktop/native/phone_audio.dart';
 import 'desktop/platform.dart';
 import 'desktop/this_computer.dart' show thisComputerProvider;
 import 'desktop/ui/window_controls.dart' show windowControlsProvider;
@@ -38,6 +40,7 @@ Future<void> _startApp([List<String> args = const []]) async {
   // Preload language, launch frame, local paths, and startup agent so frame 1
   // enters the configured engine directly without flashing DSH.
   await Future.wait([
+    if (linuxPhone) _loadLinuxFonts(),
     AppLanguageController.load(),
     LaunchController.begin(),
     LocalPaths.load(),
@@ -59,9 +62,14 @@ Future<void> _startApp([List<String> args = const []]) async {
     final container = ProviderContainer(
       overrides: [...thisComputerOverrides(), windowControlsProvider.overrideWithValue(DesktopWindow.instance)],
     );
-    DesktopWindow.instance.onBeforeQuit = () => container.exists(thisComputerProvider)
-        ? (container.read(thisComputerProvider.notifier) as LocalComputerController).stopForQuit()
-        : container.read(localHostProvider).stop();
+    DesktopWindow.instance.onBeforeQuit = () async {
+      if (linuxPhone) await phoneAudio.dispose();
+      if (container.read(thisComputerProvider.exists)) {
+        await (container.read(thisComputerProvider.notifier) as LocalComputerController).stopForQuit();
+      } else {
+        await container.read(localHostProvider).stop();
+      }
+    };
     runApp(UncontrolledProviderScope(container: container, child: const DshApp()));
   } else {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -69,6 +77,14 @@ Future<void> _startApp([List<String> args = const []]) async {
     runApp(const ProviderScope(child: DshApp()));
   }
   _scheduleDeferredWarmup();
+}
+
+// Some Material controls use the default Roboto face even with a CJK theme.
+Future<void> _loadLinuxFonts() async {
+  for (final weight in ['Regular', 'Bold']) {
+    final font = File('/usr/share/fonts/opentype/noto/NotoSansCJK-$weight.ttc');
+    if (await font.exists()) await loadFontFromList(await font.readAsBytes(), fontFamily: 'Roboto');
+  }
 }
 
 void _scheduleDeferredWarmup() {

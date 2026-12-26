@@ -20,11 +20,14 @@ import '../l10n/l10n.dart';
 import 'native/app_channel.dart';
 import 'native/feel_channel.dart';
 import 'native/files_channel.dart';
+import 'native/phone_audio.dart';
+import 'native/phone_notify.dart';
 
 /// Answers one method call of a channel; [DesktopChannels.notAvailable] is "not implemented".
 typedef ChannelHandler = Future<Object?> Function(String method, Object? arguments);
 
 Future<Object?> _handleNotifyChannel(String method, Object? arguments) async {
+  if (linuxPhone) return phoneNotification(method, arguments);
   // Keep `status` / `show` / `live` unavailable so NotifyChannel treats desktop as having
   // no phone notification service, while still refreshing tray labels on language switches.
   if (method == 'updateChannels') {
@@ -45,6 +48,7 @@ abstract final class DesktopChannels {
   static const notAvailable = _NotAvailable();
 
   static final Map<String, ChannelHandler> handlers = {
+    if (linuxPhone) 'dsh/voice': phoneAudio.voiceMethod,
     'dsh/app': handleAppChannel,
     // macOS answers it natively (macos/Runner/DesktopSounds.swift).
     if (!Platform.isMacOS) 'dsh/feel': handleFeelChannel,

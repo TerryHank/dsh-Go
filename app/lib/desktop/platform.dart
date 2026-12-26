@@ -18,4 +18,8 @@ bool get desktopUsesMeta => defaultTargetPlatform == TargetPlatform.macOS;
 /// [key] with the system's command modifier, as a sentence writes it: 「Ctrl+K」, 「⌘K」.
 String commandKeysInText(String key) => desktopUsesMeta ? '⌘$key' : 'Ctrl+$key';
 
+// Keep the Linux process, storage and host bridges even when the screen is a phone.
+const linuxPhone = bool.fromEnvironment('DSH_LINUX_PHONE');
+bool get desktopLayout => isDesktop && !linuxPhone;
+
 bool get isDesktop => debugDesktop ?? (Platform.isWindows || Platform.isMacOS || Platform.isLinux);

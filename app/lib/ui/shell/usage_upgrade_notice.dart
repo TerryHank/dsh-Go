@@ -219,7 +219,7 @@ class _UsageUpgradeNoticeState extends ConsumerState<UsageUpgradeNotice> {
     // Builds that count nothing have nothing to tell, nor has one that sends nothing.
     if (!UsageBuild.active || ref.read(operatingSystemProvider) == 'ohos') return;
     ref.listenManual(usageStatsProvider, (_, s) => _schedule(s), fireImmediately: true);
-    if (isDesktop) {
+    if (desktopLayout) {
       ref.listenManual(desktopFirstRunDoneProvider, (_, done) {
         if (done == false) {
           _timer?.cancel();
@@ -237,7 +237,7 @@ class _UsageUpgradeNoticeState extends ConsumerState<UsageUpgradeNotice> {
     super.dispose();
   }
 
-  bool get _inDesktopFirstRun => isDesktop && ref.read(desktopFirstRunDoneProvider) == false;
+  bool get _inDesktopFirstRun => desktopLayout && ref.read(desktopFirstRunDoneProvider) == false;
 
   bool _owed(UsageStatsState s) =>
       s.loaded && s.enabled && (!s.noticed || (ref.read(operatingSystemProvider) == 'android' && !s.v4Noticed));

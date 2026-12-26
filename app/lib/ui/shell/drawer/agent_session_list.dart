@@ -412,7 +412,7 @@ class AgentSessionTile extends StatelessWidget {
     final title = agentSessionTitle(row.session, empty: l10n.commonNewChat);
     final detail = agentSessionDetail(row.session, folder: folder);
     final tap = feelTap(onTap);
-    final desktop = isDesktop;
+    final desktop = desktopLayout;
     final dark = theme.brightness == Brightness.dark;
     return Semantics(
       selected: row.current,

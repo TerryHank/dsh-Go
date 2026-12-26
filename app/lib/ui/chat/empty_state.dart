@@ -95,7 +95,7 @@ const defaultSuggestions = <ChatSuggestion>[
 /// none about what 精简模式 put away ([hidden]), and on desktop none about
 /// mobile-only gestures (long-press, swipe, launcher icon, floating pets).
 List<String> defaultTips({Set<SlimFeature> hidden = const {}}) {
-  if (isDesktop) {
+  if (desktopLayout) {
     return [
       appL10n.desktopTipSteer,
       appL10n.viewTipMidRun,
@@ -583,7 +583,7 @@ class ChatEmptyState extends StatelessWidget {
       if (suggestions.isNotEmpty)
         SuggestionCards(suggestions: suggestions, enabled: connected, onSuggestion: onSuggestion, firstIndex: order),
       if (connected && tipList.isNotEmpty) ...[
-        SizedBox(height: isDesktop ? 10 : tipGap),
+        SizedBox(height: desktopLayout ? 10 : tipGap),
         FadeSlideIn(
           index: order + suggestions.length,
           // The tip's bulb sits 10 inside its tap area.

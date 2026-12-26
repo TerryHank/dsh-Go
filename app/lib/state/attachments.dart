@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../desktop/platform.dart';
 import '../l10n/l10n.dart';
 import 'attachment_files_ohos.dart';
 import 'connection_state.dart';
@@ -220,6 +221,19 @@ class DeviceAttachmentPicker implements AttachmentPicker {
 
   @override
   Future<DraftAttachment?> takePhoto() async {
+    if (linuxPhone) {
+      final output = await Directory.systemTemp.createTemp('dsh-photo-');
+      try {
+        final file = File('${output.path}/capture.jpg');
+        final script = '${File(Platform.resolvedExecutable).parent.path}/data/take_photo.py';
+        final result = await Process.run('/usr/bin/python3', ['-B', script, file.path]);
+        if (result.exitCode != 0) throw const FileSystemException('Camera unavailable');
+        if (!await file.exists()) return null;
+        return DraftAttachment.sniff('capture.jpg', await file.readAsBytes());
+      } finally {
+        await output.delete(recursive: true);
+      }
+    }
     final x = await ImagePicker().pickImage(
       source: ImageSource.camera,
       maxWidth: _maxSide,

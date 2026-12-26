@@ -118,7 +118,7 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
     if (!had && has) Feel.tick();
     if (had != has) {
       updateKeepAlive();
-      if (isDesktop && widget.onMore != null && mounted) setState(() {});
+      if (desktopLayout && widget.onMore != null && mounted) setState(() {});
     }
   }
 
@@ -169,7 +169,7 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
       // Keep the full menu visible when edit takes a slot on a narrow screen.
       if (onEdit != null) ?more,
       ?item(ContextMenuButtonType.share),
-      if (some && !isDesktop)
+      if (some && !desktopLayout)
         ContextMenuButtonItem(
           label: MessageAction.readAloud.label,
           onPressed: () {
@@ -206,8 +206,8 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
               // own toolbar. Once text is selected, secondary taps fall through to SelectionArea's
               // context menu (Copy, Quote, Edit, More).
               behavior: HitTestBehavior.translucent,
-              onSecondaryTapDown: isDesktop && widget.onMore != null && _selected.isEmpty ? (_) {} : null,
-              onSecondaryTapUp: isDesktop && widget.onMore != null && _selected.isEmpty
+              onSecondaryTapDown: desktopLayout && widget.onMore != null && _selected.isEmpty ? (_) {} : null,
+              onSecondaryTapUp: desktopLayout && widget.onMore != null && _selected.isEmpty
                   ? (_) => widget.onMore!()
                   : null,
               child: Listener(
@@ -241,7 +241,7 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
             ),
     );
     // Prevent RightClickAsLongPress from double-firing the message menu on top of SelectionArea.
-    return isDesktop ? TakesRightClick(child: area) : area;
+    return desktopLayout ? TakesRightClick(child: area) : area;
   }
 }
 

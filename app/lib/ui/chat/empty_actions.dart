@@ -355,7 +355,7 @@ class SuggestionCard extends StatelessWidget {
       _ => scheme.primary,
     };
     final tap = enabled ? onTap : null;
-    if (isDesktop && (themeStyle.pack == null || cardVariant == ThemeSuggestionCardStyle.glass)) {
+    if (desktopLayout && (themeStyle.pack == null || cardVariant == ThemeSuggestionCardStyle.glass)) {
       return _DesktopGlassSuggestionCard(
         suggestion: suggestion,
         detail: detail,
@@ -637,7 +637,7 @@ class SuggestionCards extends StatelessWidget {
     if (suggestions.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) {
-        final desktop = isDesktop;
+        final desktop = desktopLayout;
         final gap = desktop ? SuggestionCardMetrics.desktopGap : SuggestionCardMetrics.gap;
         final padH = desktop ? SuggestionCardMetrics.desktopPadH : SuggestionCardMetrics.padH;
         final badge = desktop ? SuggestionCardMetrics.desktopBadge : SuggestionCardMetrics.badge;
@@ -892,7 +892,7 @@ class _TipLineState extends State<TipLine> with WidgetsBindingObserver {
       onTapHint: _many ? l10n.viewTipNext : null,
       onTap: _many ? _next : null,
       excludeSemantics: true,
-      child: isDesktop
+      child: desktopLayout
           ? (_many
                 ? Tooltip(
                     message: l10n.viewTipNext,
@@ -972,7 +972,7 @@ class SetupItem extends StatelessWidget {
       onTapHint: onTapHint,
       onTap: onTap,
       excludeSemantics: true,
-      child: isDesktop
+      child: desktopLayout
           ? DesktopHover(onTap: onTap, borderRadius: AppShape.radiusSm, cursor: SystemMouseCursors.click, child: body)
           : Material(
               type: MaterialType.transparency,

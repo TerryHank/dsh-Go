@@ -247,7 +247,7 @@ class _SessionSearchPageState extends ConsumerState<SessionSearchPage> {
       _moveSelection(-1);
       return KeyEventResult.handled;
     }
-    if (isDesktop && (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter)) {
+    if (desktopLayout && (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter)) {
       if (event is KeyRepeatEvent) return KeyEventResult.handled;
       return _activateHighlighted() ? KeyEventResult.handled : KeyEventResult.ignored;
     }
@@ -289,7 +289,7 @@ class _SessionSearchPageState extends ConsumerState<SessionSearchPage> {
                             controller: _field,
                             focusNode: _focus,
                             onClear: _clear,
-                            onSubmit: isDesktop
+                            onSubmit: desktopLayout
                                 ? () {
                                     if (!_activateHighlighted()) _focus.requestFocus();
                                   }
@@ -449,7 +449,7 @@ class _SearchBody extends ConsumerWidget {
     final host = ref.watch(activeHostProvider);
     final hostName =
         ref.watch(hostNameProvider(host)) ??
-        (host.isLocal ? (isDesktop ? l10n.desktopThisComputer : l10n.commonThisPhone) : l10n.commonRemoteHost);
+        (host.isLocal ? (desktopLayout ? l10n.desktopThisComputer : l10n.commonThisPhone) : l10n.commonRemoteHost);
 
     if (!connected && (sessions.value?.isEmpty ?? true)) {
       onResults(const []);
@@ -515,7 +515,7 @@ class _SearchBody extends ConsumerWidget {
 
     final flat = [...results.active, ...results.archived];
     final synced = onResults(flat);
-    final activeHighlight = isDesktop && synced >= 0 ? synced.clamp(0, flat.length - 1) : -1;
+    final activeHighlight = desktopLayout && synced >= 0 ? synced.clamp(0, flat.length - 1) : -1;
     final current = ref.watch(currentSessionProvider);
     final clock = now ?? DateTime.now();
     Widget tile(SessionSearchResult r, int flatIndex) {

@@ -148,7 +148,7 @@ class SettingsScreen extends ConsumerWidget {
         : l10n.hubValueOneStep;
     final plugins = ref.watch(installedPluginsProvider.select((s) => s.value?.length));
     // Read only once the host's settings are at hand: the hub asks for nothing.
-    final search = ref.exists(engineSettingsProvider) ? ref.watch(engineSettingsProvider).value : null;
+    final search = ref.read(engineSettingsProvider.exists) ? ref.watch(engineSettingsProvider).value : null;
     final newApi = search == null
         ? null
         : search.valueOf(const FieldRef(WebSearchSettingsPage.webNs, ['searchProvider'])) == 'deepseek-search-api';
@@ -157,7 +157,7 @@ class SettingsScreen extends ConsumerWidget {
     // 主机.
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh.length));
     final hostName = host.isLocal
-        ? (desktop ? l10n.desktopThisComputer : l10n.commonThisPhone)
+        ? (desktopLayout ? l10n.desktopThisComputer : l10n.commonThisPhone)
         : ref.watch(hostNameProvider(host)) ?? l10n.commonRemoteHost;
     // 帮助与关于.
     final update = ref.watch(appUpdateProvider);
@@ -167,8 +167,8 @@ class SettingsScreen extends ConsumerWidget {
       title: l10n.commonSettings,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(16, desktop ? 4 : 0, 16, desktop ? 20 : 16),
-          child: desktop
+          padding: EdgeInsets.fromLTRB(16, desktopLayout ? 4 : 0, 16, desktopLayout ? 20 : 16),
+          child: desktopLayout
               ? _DesktopSettingsSearch(
                   key: const ValueKey('settings-search'),
                   hint: l10n.searchSettingsHint,
@@ -306,10 +306,10 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => _push(context, const InterfacePage()),
             ),
             const LanguageSettingsTile(tint: SettingsHues.general),
-            if (!desktop) const NotificationSettingsTile(tint: SettingsHues.general),
-            if (!desktop) const VoiceSettingsTile(tint: SettingsHues.general),
+            if (!desktopLayout) const NotificationSettingsTile(tint: SettingsHues.general),
+            if (!desktopLayout) const VoiceSettingsTile(tint: SettingsHues.general),
             const PerformanceSettingsTile(tint: SettingsHues.general),
-            if (desktop) ...[
+            if (desktopLayout) ...[
               ValueListenableBuilder<bool>(
                 valueListenable: DesktopWindow.instance.autoStart,
                 builder: (context, autoStart, _) => SettingsSwitchTile(
@@ -445,7 +445,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ],
     );
-    final themedPage = desktop
+    final themedPage = desktopLayout
         ? Theme(
             data: Theme.of(context).copyWith(
               hoverColor: desktopHoverFill(context),

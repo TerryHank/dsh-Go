@@ -112,9 +112,9 @@ class AgentEmptyState extends ConsumerWidget {
     l10n.agentTipHistory,
     l10n.viewTipSlash,
     l10n.viewTipContextRing,
-    if (isDesktop) l10n.desktopTipShortcuts(commandKeysInText('/')) else l10n.viewTipQuickPanel,
+    if (desktopLayout) l10n.desktopTipShortcuts(commandKeysInText('/')) else l10n.viewTipQuickPanel,
     if (!backendId.startsWith('acp:')) ...[
-      isDesktop ? l10n.desktopTipSteer : l10n.viewTipSteer,
+      desktopLayout ? l10n.desktopTipSteer : l10n.viewTipSteer,
       l10n.viewTipMidRun,
     ],
   ];
@@ -141,8 +141,8 @@ class AgentEmptyState extends ConsumerWidget {
       alignment: DshThemeStyle.of(context).emptyState.layout == ThemeEmptyLayout.editorial
           ? WrapAlignment.start
           : WrapAlignment.center,
-      spacing: isDesktop ? 6 : 2,
-      runSpacing: isDesktop ? 4 : 0,
+      spacing: desktopLayout ? 6 : 2,
+      runSpacing: desktopLayout ? 4 : 0,
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 190),

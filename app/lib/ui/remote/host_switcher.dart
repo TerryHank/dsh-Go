@@ -111,8 +111,8 @@ class HostSheet extends ConsumerWidget {
     // 本机 without its runtime: the row installs it, and switches to it once
     // installed (leaving the install page keeps the current host). A build
     // without the runtime has no 本机 row at all.
-    final localMissing = ref.watch(localRuntimeProvider.select((s) => s.status.runtimeMissing));
-    final localAvailable = ref.watch(localRuntimeProvider.select((s) => s.available));
+    final localMissing = !linuxPhone && ref.watch(localRuntimeProvider.select((s) => s.status.runtimeMissing));
+    final localAvailable = !linuxPhone && ref.watch(localRuntimeProvider.select((s) => s.available));
     void installLocal() {
       final navigator = Navigator.of(context);
       navigator.pop();
@@ -143,7 +143,7 @@ class HostSheet extends ConsumerWidget {
                   if (onThisComputer)
                     _HostRow(
                       host: HostRef.thisComputer,
-                      title: l10n.computerThisComputer,
+                      title: linuxPhone ? l10n.commonThisPhone : l10n.computerThisComputer,
                       subtitle: '',
                       active: active.isThisComputer,
                       onTap: () => pick(HostRef.thisComputer),
@@ -186,7 +186,7 @@ class HostSheet extends ConsumerWidget {
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
                   // The hive is a tap from the drawer: all the agents of all Hosts, and their rooms.
-                  if (!isDesktop) const HiveEntryTile(),
+                  if (!desktopLayout) const HiveEntryTile(),
                   if (companion)
                     SettingsTile(
                       icon: AppIcons.pet,

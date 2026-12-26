@@ -94,7 +94,7 @@ Future<T?> showAppSheet<T>(
   final localizations = MaterialLocalizations.of(context);
   // On a computer a sheet is a dialog in the middle of the window: nothing rises from an
   // edge a mouse never pulls at.
-  if (isDesktop) {
+  if (desktopLayout) {
     final navigator = Navigator.of(context, rootNavigator: true);
     final route = _DeskSheetRoute<T>(
       onRouteChanged: onRouteChanged,

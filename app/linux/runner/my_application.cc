@@ -10,10 +10,17 @@
 namespace {
 
 constexpr char kWindowTitle[] = "DSH Go";
+#ifdef DSH_LINUX_PHONE
+constexpr gint kDefaultWindowWidth = 360;
+constexpr gint kDefaultWindowHeight = 700;
+constexpr gint kMinWindowWidth = 260;
+constexpr gint kMinWindowHeight = 200;
+#else
 constexpr gint kDefaultWindowWidth = 1180;
 constexpr gint kDefaultWindowHeight = 760;
 constexpr gint kMinWindowWidth = 880;
 constexpr gint kMinWindowHeight = 600;
+#endif
 // Match DshPalette.night (#1C1F28) and DshPalette.mist (#F0F4FD) so startup
 // never flashes pure black or pure white before Flutter paints frame 1.
 constexpr char kDarkBackdropHex[] = "#1C1F28";
@@ -147,6 +154,10 @@ static void my_application_activate(GApplication* application) {
       use_header_bar = FALSE;
     }
   }
+#endif
+#ifdef DSH_LINUX_PHONE
+  use_header_bar = FALSE;
+  gtk_window_set_decorated(window, FALSE);
 #endif
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());

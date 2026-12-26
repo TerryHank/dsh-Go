@@ -80,7 +80,7 @@ class _HiveMenuState extends State<HiveMenu> {
           ],
           child: SizedBox.square(
             key: widget.dots,
-            dimension: widget.size ?? (isDesktop ? 36 : 44),
+            dimension: widget.size ?? (desktopLayout ? 36 : 44),
             child: Center(child: Icon(AppIcons.more, size: 16, color: colors.textTertiary)),
           ),
         ),

@@ -3,10 +3,13 @@
 // utterances. One stream plays at a time; opening one stops the one before.
 
 import 'dart:async';
+import 'dart:io' show IOException;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../desktop/native/phone_audio.dart';
+import '../desktop/platform.dart';
 import '../state/android_features.dart';
 
 sealed class SpeechAudioEvent {
@@ -89,7 +92,11 @@ class SpeechAudio {
 
   SpeechAudio._(MethodChannel? channel, this.requiresSpeakerAck)
     : _channel = channel ?? const MethodChannel('dsh/speech') {
-    _channel.setMethodCallHandler(_heard);
+    if (linuxPhone && channel == null) {
+      phoneAudio.speech = (event) => unawaited(_heard(MethodCall('event', event)));
+    } else {
+      _channel.setMethodCallHandler(_heard);
+    }
   }
 
   final MethodChannel _channel;
@@ -131,7 +138,12 @@ class SpeechAudio {
 
   Future<T?> _invoke<T>(String method, [Object? args]) async {
     try {
+      if (linuxPhone && phoneAudio.speech != null) {
+        return await phoneAudio.speechMethod(method, args) as T?;
+      }
       return await _channel.invokeMethod<T>(method, args);
+    } on IOException {
+      return null;
     } on MissingPluginException {
       return null;
     } on PlatformException {
@@ -228,7 +240,11 @@ class SpeechAudio {
   }
 
   void dispose() {
-    _channel.setMethodCallHandler(null);
+    if (linuxPhone) {
+      phoneAudio.speech = null;
+    } else {
+      _channel.setMethodCallHandler(null);
+    }
     unawaited(_events.close());
   }
 }

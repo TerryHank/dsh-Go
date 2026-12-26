@@ -219,10 +219,10 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
         about = path == null ? primary : '$primary\n${truncateCliPath(path)}';
       }
       Widget actionPill({Key? key, required String label, required bool primary, required VoidCallback onPressed}) =>
-          isDesktop
+          desktopLayout
           ? _DesktopAgentPillButton(key: key, label: label, primary: primary, onPressed: onPressed)
           : FormSmallButton(key: key, label: label, onPressed: onPressed);
-      Widget inUseBadge() => isDesktop ? _DesktopInUseBadge(l10n.agentsInUse) : BotTag(l10n.agentsInUse);
+      Widget inUseBadge() => desktopLayout ? _DesktopInUseBadge(l10n.agentsInUse) : BotTag(l10n.agentsInUse);
       Widget? badge;
       final isCurrent = choice == backend.id;
       if (isCurrent && backend.hasWslMatches) {
@@ -265,7 +265,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   ProviderDot(tone),
-                  SizedBox(width: isDesktop ? 8 : 6),
+                  SizedBox(width: desktopLayout ? 8 : 6),
                   actionPill(
                     key: ValueKey('agent-use-${backend.id}'),
                     label: l10n.agentsUse,
@@ -291,7 +291,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
       actions: const [AgentRescanAction(buttonKey: ValueKey('agents-rescan'))],
       children: [
         // A computer's window has 蜂巢 beside this page already.
-        if (!isDesktop) const HiveEntry(),
+        if (!desktopLayout) const HiveEntry(),
         AgentLiveCard(
           live: ref.watch(agentLiveProvider).value ?? snapshot.value?.live ?? const [],
           labelOf: (id) => backends.where((b) => b.id == id).firstOrNull?.label ?? id,
@@ -324,7 +324,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
                 title: l10n.agentBackendDsh,
                 subtitle: l10n.agentBackendDshSubtitle,
                 badge: choice == null
-                    ? (isDesktop ? _DesktopInUseBadge(l10n.agentsInUse) : BotTag(l10n.agentsInUse))
+                    ? (desktopLayout ? _DesktopInUseBadge(l10n.agentsInUse) : BotTag(l10n.agentsInUse))
                     : null,
                 trailing: choice != null && hasNativeDsh
                     ? Row(
@@ -332,8 +332,8 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           const ProviderDot(StatusTone.ok),
-                          SizedBox(width: isDesktop ? 8 : 6),
-                          if (isDesktop)
+                          SizedBox(width: desktopLayout ? 8 : 6),
+                          if (desktopLayout)
                             _DesktopAgentPillButton(
                               key: const ValueKey('agent-use-dsh'),
                               label: l10n.agentsUse,
@@ -375,7 +375,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
         if (hostView.on) AgentHostCard(host: host),
       ],
     );
-    if (!isDesktop) return page;
+    if (!desktopLayout) return page;
     final theme = Theme.of(context);
     return Theme(
       data: theme.copyWith(

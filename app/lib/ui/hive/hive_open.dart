@@ -27,7 +27,7 @@ Future<void> openHiveSession(
 }) async {
   void show() {
     if (!navigator.mounted) return;
-    if (isDesktop) {
+    if (desktopLayout) {
       final desktopSection = ref.context.mounted ? ref.read(desktopSectionProvider.notifier) : null;
       navigator.popUntil((route) => route.isFirst);
       // 对话 is another part of a computer's window.

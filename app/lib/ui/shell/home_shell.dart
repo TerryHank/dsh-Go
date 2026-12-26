@@ -340,7 +340,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final desktop = isDesktop;
+    final desktop = desktopLayout;
     final sessionId = ref.watch(currentSessionProvider);
     // An external agent engine (Claude Code, Codex…) has its own chat, and the
     // panels show its conversation, new or not, instead of the DSH one behind it;

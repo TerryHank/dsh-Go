@@ -1240,7 +1240,7 @@ class _SendButtonState extends State<_SendButton> {
         ),
       ),
     );
-    if (!isDesktop) return button;
+    if (!desktopLayout) return button;
     return Tooltip(
       message: widget.busy && mode == _KeyMode.stopRun ? l10n.commonStopping : label,
       waitDuration: const Duration(milliseconds: 500),

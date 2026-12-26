@@ -56,6 +56,9 @@ pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
+if("$ENV{DSH_LINUX_PHONE}" STREQUAL "1")
+  target_compile_definitions(${BINARY_NAME} PRIVATE DSH_LINUX_PHONE)
+endif()
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
@@ -72,6 +75,9 @@ set_target_properties(${BINARY_NAME}
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
+if("$ENV{DSH_LINUX_PHONE}" STREQUAL "1")
+  include(phone_plugins.cmake)
+endif()
 
 
 # === Installation ===

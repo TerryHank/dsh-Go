@@ -104,14 +104,14 @@ class ChatChrome extends StatelessWidget {
   /// never collides with the floating header pills.
   static double headerHeightOf(BuildContext context, {required bool typing}) => typing
       ? MediaQuery.paddingOf(context).top + AppSpace.sm
-      : isDesktop
+      : desktopLayout
       ? AppSpace.sm
       : ChatHeader.heightOf(context);
 
   @override
   Widget build(BuildContext context) {
     return CustomMultiChildLayout(
-      delegate: ChatLayout(edges.veilHeight, desktop: isDesktop && !aside),
+      delegate: ChatLayout(edges.veilHeight, desktop: desktopLayout && !aside),
       children: [
         LayoutId(id: _Slot.body, child: RepaintBoundary(child: body)),
         LayoutId(id: _Slot.pluginOverlay, child: pluginOverlay),

@@ -31,7 +31,7 @@ class DrawerFilterBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final desktop = isDesktop;
+    final desktop = desktopLayout;
     final filter = ref.watch(drawerFilterProvider);
     final scope = ref.watch(drawerScopeProvider);
     if (scope == null || (scope.sessions.isEmpty && filter == DrawerFilter.all)) {
