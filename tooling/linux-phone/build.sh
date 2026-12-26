@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run on an ARM64 Linux host with Flutter 3.47.7, GTK3, libpulse, libsecret,
+# Run on an ARM64 Linux host with Flutter 3.47.7, GTK3, libpulse, libsecret, GStreamer appsink and video,
 # Ayatana AppIndicator, SQLite, Clang, CMake, Ninja, Node and npm.
 set -eu
 cd "$(dirname "$0")/../.."
@@ -21,7 +21,7 @@ fi
     export PUB_HOSTED_URL=https://pub.flutter-io.cn
     flutter pub get --enforce-lockfile
     flutter build linux --release --no-pub --target-platform=linux-arm64 \
-        --dart-define=DSH_LINUX_PHONE=true --dart-define=DSH_APP_VERSION=2.3.3+1
+        --dart-define=DSH_LINUX_PHONE=true --dart-define=DSH_APP_VERSION=2.3.3+3
 )
 cp -a app/build/linux/arm64/release/bundle/. "$out/"
 install -m755 tooling/linux-phone/dsh-go-phone.sh "$out/"

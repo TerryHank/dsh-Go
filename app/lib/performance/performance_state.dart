@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../state/android_features.dart';
+import '../desktop/platform.dart' show linuxPhone;
 import 'performance_policy.dart';
 
 export 'performance_policy.dart';
@@ -145,7 +146,7 @@ class PerformancePrefsController extends Notifier<PerformancePrefs> {
         textShimmer: prefs.getBool(textShimmerKey),
         textScramble: prefs.getBool(textScrambleKey),
         dynamicToolbar: prefs.getBool(dynamicToolbarKey),
-        refreshRate: RefreshRateMode.values.asNameMap()[prefs.getString(refreshRateKey)] ?? RefreshRateMode.auto,
+        refreshRate: RefreshRateMode.values.asNameMap()[prefs.getString(refreshRateKey)] ?? (linuxPhone ? RefreshRateMode.max : RefreshRateMode.auto),
         frameCache: prefs.getBool(frameCacheKey) ?? true,
         loaded: true,
       );

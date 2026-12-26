@@ -5,11 +5,16 @@
 // meaningful text alongside a bitmap (e.g. copied spreadsheet cells), the
 // native reader reports [DesktopClipboardNone] so text paste runs as usual.
 
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import '../state/attachments.dart';
+import 'platform.dart';
 import 'runner_channel.dart';
 
 sealed class DesktopClipboardAttachment {
@@ -54,6 +59,7 @@ class RunnerClipboardReader implements DesktopClipboardReader {
 
   @override
   Future<bool> hasAttachment() async {
+    if (linuxPhone && supported == null) return (await _phoneType()) != null;
     if (!_supported) return false;
     try {
       return await _channel.invokeMethod<bool>('hasClipboardAttachment') ?? false;
@@ -66,6 +72,7 @@ class RunnerClipboardReader implements DesktopClipboardReader {
 
   @override
   Future<DesktopClipboardAttachment> readAttachment({int maxImageBytes = maxImageBytes}) async {
+    if (linuxPhone && supported == null) return _phoneAttachment(maxImageBytes);
     if (!_supported) return const DesktopClipboardNone();
     try {
       final raw = await _channel.invokeMapMethod<String, Object?>(
@@ -96,6 +103,59 @@ class RunnerClipboardReader implements DesktopClipboardReader {
     } on PlatformException {
       return const DesktopClipboardNone();
     }
+  }
+}
+
+String? phoneAttachmentType(Iterable<String> formats) {
+  if (formats.contains('text/uri-list')) return 'text/uri-list';
+  if (formats.any((f) => f.startsWith('text/plain'))) return null;
+  for (final type in ['image/png', 'image/jpeg', 'image/gif', 'image/webp']) {
+    if (formats.contains(type)) return type;
+  }
+  return null;
+}
+
+Future<String?> _phoneType() async {
+  try {
+    final result = await Process.run('/usr/bin/wl-paste', ['--list-types']);
+    if (result.exitCode == 0) return phoneAttachmentType(const LineSplitter().convert(result.stdout as String));
+  } on IOException {
+    return null;
+  }
+  return null;
+}
+
+Future<DesktopClipboardAttachment> _phoneAttachment(int limit) async {
+  final type = await _phoneType();
+  if (type == null) return const DesktopClipboardNone();
+  try {
+    final p = await Process.start('/usr/bin/wl-paste', ['--no-newline', '--type', type]);
+    final errors = p.stderr.drain<void>();
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in p.stdout) {
+      if (bytes.length + chunk.length > limit) {
+        p.kill();
+        return const DesktopClipboardImageTooLarge();
+      }
+      bytes.add(chunk);
+    }
+    await errors;
+    if (await p.exitCode != 0 || bytes.isEmpty) return const DesktopClipboardNone();
+    if (type == 'text/uri-list') {
+      final paths = <String>[];
+      for (final line in const LineSplitter().convert(utf8.decode(bytes.takeBytes(), allowMalformed: false))) {
+        final uri = Uri.tryParse(line);
+        if (uri == null || uri.scheme != 'file' || uri.host.isNotEmpty || !uri.path.startsWith('/')) continue;
+        paths.add(uri.toFilePath());
+      }
+      if (paths.isEmpty) return const DesktopClipboardNone();
+      return DesktopClipboardFiles(paths);
+    }
+    return DesktopClipboardImage(bytes.takeBytes(), mimeType: type);
+  } on IOException {
+    return const DesktopClipboardNone();
+  } on FormatException {
+    return const DesktopClipboardNone();
   }
 }
 

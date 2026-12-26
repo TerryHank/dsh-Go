@@ -20,6 +20,7 @@ import '../l10n/l10n.dart';
 import 'native/app_channel.dart';
 import 'native/feel_channel.dart';
 import 'native/files_channel.dart';
+import 'native/linux_phone.dart';
 import 'native/phone_audio.dart';
 import 'native/phone_notify.dart';
 
@@ -49,9 +50,12 @@ abstract final class DesktopChannels {
 
   static final Map<String, ChannelHandler> handlers = {
     if (linuxPhone) 'dsh/voice': phoneAudio.voiceMethod,
+    if (linuxPhone) 'dsh/media': phoneMedia,
+    if (linuxPhone) 'dsh/media_video': phoneVideo,
+    if (linuxPhone) 'dsh/performance': phonePerformance,
     'dsh/app': handleAppChannel,
     // macOS answers it natively (macos/Runner/DesktopSounds.swift).
-    if (!Platform.isMacOS) 'dsh/feel': handleFeelChannel,
+    if (!Platform.isMacOS) 'dsh/feel': linuxPhone ? phoneFeel : handleFeelChannel,
     'dsh/files': handleFilesChannel,
     'dsh/notify': _handleNotifyChannel,
   };

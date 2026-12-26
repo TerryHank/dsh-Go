@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:dsh_app/desktop/platform.dart' show linuxPhone;
 import 'package:dsh_app/performance/performance_state.dart';
 import 'package:dsh_app/performance/refresh_rate.dart';
 import 'package:dsh_app/state/android_features.dart';
@@ -48,7 +49,15 @@ void main() {
     expect((await SharedPreferences.getInstance()).getString('performance.refresh_rate'), 'max');
   });
 
-  test('the default is auto, and old installs read as auto', () async {
+  test('Linux phone defaults to the panel rate, other builds use auto', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await waitLoaded(container);
+    expect(container.read(performancePrefsProvider).refreshRate, linuxPhone ? RefreshRateMode.max : RefreshRateMode.auto);
+  });
+
+  test('user-selected auto survives the mobile high refresh default', () async {
+    SharedPreferences.setMockInitialValues({'performance.refresh_rate': 'auto'});
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await waitLoaded(container);

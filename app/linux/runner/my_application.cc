@@ -7,6 +7,13 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+#ifdef DSH_LINUX_PHONE
+void phone_clock_install(FlView* view, GtkWindow* window);
+void phone_video_install(FlView* view);
+void phone_intake_install(GApplication* app, FlView* view);
+void phone_open(GApplication* app, GFile** files, gint count, const gchar* hint);
+bool phone_forward(GApplication* app, gchar** args);
+#endif
 namespace {
 
 constexpr char kWindowTitle[] = "DSH Go";
@@ -187,7 +194,17 @@ static void my_application_activate(GApplication* application) {
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
+#ifdef DSH_LINUX_PHONE
+  fl_dart_project_set_ui_thread_policy(project, FL_UI_THREAD_POLICY_RUN_ON_SEPARATE_THREAD);
+  // Skia on MT6885 reduces full-window texture cost during touch transitions.
+  fl_dart_project_set_enable_impeller(project, FALSE);
+#endif
   FlView* view = fl_view_new(project);
+#ifdef DSH_LINUX_PHONE
+  phone_clock_install(view, window);
+  phone_video_install(view);
+  phone_intake_install(application, view);
+#endif
   GdkRGBA background_color;
   gdk_rgba_parse(&background_color, backdrop_hex);
   fl_view_set_background_color(view, &background_color);
@@ -228,6 +245,12 @@ static gboolean my_application_local_command_line(GApplication* application,
     return TRUE;
   }
 
+#ifdef DSH_LINUX_PHONE
+  if (phone_forward(application, *arguments + 1)) {
+    *exit_status = 0;
+    return TRUE;
+  }
+#endif
   g_application_activate(application);
   *exit_status = 0;
 
@@ -252,6 +275,9 @@ static void my_application_dispose(GObject* object) {
 }
 
 static void my_application_class_init(MyApplicationClass* klass) {
+#ifdef DSH_LINUX_PHONE
+  G_APPLICATION_CLASS(klass)->open = phone_open;
+#endif
   G_APPLICATION_CLASS(klass)->activate = my_application_activate;
   G_APPLICATION_CLASS(klass)->local_command_line =
       my_application_local_command_line;
@@ -268,7 +294,9 @@ MyApplication* my_application_new() {
   // corresponding .desktop file (StartupWMClass=io.github.ccch1mneyyy.dsh_go).
   g_set_prgname(APPLICATION_ID);
 
-#if GLIB_CHECK_VERSION(2, 74, 0)
+#ifdef DSH_LINUX_PHONE
+  constexpr GApplicationFlags kApplicationFlags = G_APPLICATION_HANDLES_OPEN;
+#elif GLIB_CHECK_VERSION(2, 74, 0)
   constexpr GApplicationFlags kApplicationFlags = G_APPLICATION_DEFAULT_FLAGS;
 #else
   constexpr GApplicationFlags kApplicationFlags = G_APPLICATION_FLAGS_NONE;

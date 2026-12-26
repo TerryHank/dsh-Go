@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show File;
+import 'dart:io' show File, Platform;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -14,6 +14,8 @@ import 'desktop/this_computer.dart' show thisComputerProvider;
 import 'desktop/ui/window_controls.dart' show windowControlsProvider;
 import 'desktop/window.dart';
 import 'dev/frame_probe.dart';
+import 'dev/phone_frames.dart';
+import 'dev/phone_media_probe.dart';
 import 'diagnostics/app_error_log.dart';
 import 'feel/feel.dart';
 import 'launch/launch_state.dart';
@@ -70,11 +72,27 @@ Future<void> _startApp([List<String> args = const []]) async {
         await container.read(localHostProvider).stop();
       }
     };
-    runApp(UncontrolledProviderScope(container: container, child: const DshApp()));
+    final probe = linuxPhone && Platform.environment['DSH_GO_FRAME_REPORT'] == '1';
+    runApp(UncontrolledProviderScope(
+      container: container,
+      child: probe ? const PhoneFrames(child: DshApp()) : const DshApp(),
+    ));
   } else {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
     runApp(const ProviderScope(child: DshApp()));
+  }
+  if (linuxPhone && Platform.environment['DSH_GO_FRAME_REPORT'] == '1') {
+    final fixture = Platform.environment['DSH_GO_MEDIA_FIXTURE'];
+    if (fixture != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        try {
+          await checkPhoneVideo(fixture);
+        } catch (error) {
+          debugPrint('PHONE_MEDIA_FAILED ${error.runtimeType}');
+        }
+      });
+    }
   }
   _scheduleDeferredWarmup();
 }

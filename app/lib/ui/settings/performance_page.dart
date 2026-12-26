@@ -64,6 +64,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
     final thermal = ref.watch(performanceProvider.select((s) => s.thermalLightweight));
     final notifier = ref.read(performancePrefsProvider.notifier);
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';
+    final mhz = ref.watch(performanceProvider.select((s) => s.device['displayMilliHz']));
     final detailCount = [
       defaults.progressiveBlur,
       defaults.textShimmer,
@@ -100,7 +101,9 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
         // iOS paces frames itself (RefreshRateService leaves it alone).
         if (ref.watch(operatingSystemProvider) != 'ios')
           SettingsSection(
-            footer: Text(ohos ? l10n.performanceRefreshHintOhos : l10n.performanceRefreshHint),
+            footer: Text(mhz is int
+                ? '${(mhz / 1000).toStringAsFixed(2)} Hz · ${l10n.performanceRefreshSystem}'
+                : ohos ? l10n.performanceRefreshHintOhos : l10n.performanceRefreshHint),
             children: [
               SettingsSegmentTile<RefreshRateMode>(
                 key: const ValueKey('performance-refresh-rate'),
